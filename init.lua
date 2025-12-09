@@ -1,4 +1,4 @@
--- Importing primeagen neovim settings
+-- importing primeagen neovim settings
 --
 vim.opt.tabstop = 2
 vim.opt.softtabstop = 2
@@ -10,13 +10,26 @@ vim.opt.wrap = false
 
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = os.getenv 'HOME' .. '/home/jomoglee/.vim/undodir/'
+vim.opt.undodir = '/home/jomoglee/.vim/undodir/'
 vim.opt.undofile = true
 
 vim.opt.hlsearch = false
 vim.opt.incsearch = true
 
 vim.opt.termguicolors = true
+
+vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv")
+vim.keymap.set('v', 'K', ":m '<-2<CR>gv=gv")
+
+vim.keymap.set('n', 'J', 'mzJ`z')
+vim.keymap.set('n', '<C-d>', '<C-d>zz')
+vim.keymap.set('n', '<C-u>', '<C-u>zz')
+vim.keymap.set('n', 'n', 'nzzzv')
+vim.keymap.set('n', 'N', 'Nzzzv')
+
+vim.keymap.set('i', '<C-c>', '<Esc>')
+
+vim.keymap.set('n', 'Q', '<nop>')
 
 --
 --
@@ -30,13 +43,6 @@ vim.g.maplocalleader = ' '
 --
 vim.keymap.set('n', '<leader>pv', vim.cmd.Ex)
 
-local builtin = require 'telescope.builtin'
-
-vim.keymap.set('n', '<leader>pf', builtin.find_files, {})
-vim.keymap.set('n', '<C-p>', builtin.git_files, {})
-vim.keymap.set('n', '<leader>ps', function()
-  builtin.grep_string { search = vim.fn.input 'Grep > ' }
-end)
 --
 --
 --
@@ -447,6 +453,20 @@ require('lazy').setup({
       'saghen/blink.cmp',
     },
     config = function()
+      require('conform').setup {
+        formatters_by_ft = {
+          html = { 'prettier' },
+          css = { 'prettier' },
+        },
+
+        format_on_save = {
+          lsp_fallback = true,
+          async = false,
+          timeout_ms = 500,
+        },
+      }
+      -- Example using nvim-lspconfig
+
       -- Brief aside: **What is LSP?**
       --
       -- LSP is an initialism you've probably heard, but might not understand what it is.
@@ -1003,3 +1023,16 @@ end)
 vim.keymap.set('n', '<C-S-N>', function()
   harpoon:list():next()
 end)
+local builtin = require 'telescope.builtin'
+
+vim.keymap.set('n', '<leader>pf', builtin.find_files, {})
+vim.keymap.set('n', '<C-p>', builtin.git_files, {})
+vim.keymap.set('n', '<leader>ps', function()
+  builtin.grep_string { search = vim.fn.input 'Grep > ' }
+end)
+
+vim.lsp.config('intelephense', {
+  init_options = {
+    globalStoragePath = os.getenv 'HOME' .. '/.local/share/intelephense',
+  },
+})
